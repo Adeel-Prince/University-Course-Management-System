@@ -113,7 +113,7 @@ const getAllGrades = async (req, res) => {
         g.total_marks,
         g.letter_grade,
         g.remarks,
-        g.result_date
+        TO_CHAR(g.result_date, 'YYYY-MM-DD') AS result_date
       FROM public.grades g
       JOIN public.enrollments e
         ON g.enrollment_id = e.enrollment_id
@@ -165,7 +165,7 @@ const getGradeById = async (req, res) => {
         g.total_marks,
         g.letter_grade,
         g.remarks,
-        g.result_date
+        TO_CHAR(g.result_date, 'YYYY-MM-DD') AS result_date
       FROM public.grades g
       JOIN public.enrollments e
         ON g.enrollment_id = e.enrollment_id
@@ -234,7 +234,7 @@ const searchGrades = async (req, res) => {
         g.total_marks,
         g.letter_grade,
         g.remarks,
-        g.result_date
+        TO_CHAR(g.result_date, 'YYYY-MM-DD') AS result_date
       FROM public.grades g
       JOIN public.enrollments e
         ON g.enrollment_id = e.enrollment_id
