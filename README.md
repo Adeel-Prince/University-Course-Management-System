@@ -307,4 +307,5 @@ This project was developed to strengthen practical skills in database management
 **Backend:** Node.js and Express.js
 **Frontend:** Next.js, React, TypeScript, and Tailwind CSS
 **Database Hosting:** Neon Cloud
+
 **Developed by:** Adeel Ahmad
