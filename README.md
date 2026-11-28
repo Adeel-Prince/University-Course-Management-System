@@ -1,68 +1,107 @@
+![UCMS Logo](frontend/public/ucms-logo.png)
+
 # University Course Management System (UCMS)
 
-A full-stack University Course Management System built to manage university academic operations, including students, departments, instructors, courses, enrollments, and grades.
+**A Full-Stack Web Application for University Academic Management**
 
-## Project Overview
+UCMS is a web-based University Course Management System designed to simplify and organize academic operations. It provides an interactive administrative dashboard and dedicated modules for managing students, departments, instructors, courses, enrollments, and grades.
 
-The **University Course Management System (UCMS)** is a web-based application designed to simplify and organize university academic management.
+Built with Next.js, React, Node.js, Express.js, and PostgreSQL, the system demonstrates practical full-stack development, RESTful API integration, relational database design, and responsive user interface engineering.
 
-The system provides an interactive administrative dashboard and dedicated management modules for handling academic records. It uses a RESTful API architecture with a PostgreSQL relational database.
+---
 
-The project demonstrates practical implementation of full-stack web development, database design, REST API development, CRUD operations, data validation, and responsive user interfaces.
-
-## Technologies Used
+## Technology Stack
 
 ### Frontend
-
-- Next.js 16
-- React 19
-- TypeScript
-- Tailwind CSS 4
+![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=nextdotjs)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss)
 
 ### Backend
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=nodedotjs&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-5-black?logo=express)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql)
 
-- Node.js
-- Express.js 5
-- PostgreSQL
-- node-postgres (`pg`)
-- CORS
-- dotenv
-- Swagger (API documentation)
+### Database & Tools
+![Neon](https://img.shields.io/badge/Neon-Cloud_Database-00E599?logo=neon)
+![Swagger](https://img.shields.io/badge/Swagger-API_Documentation-85EA2D?logo=swagger)
 
-### Database
+- **Database:** PostgreSQL
+- **Database Hosting:** Neon Cloud
+- **Database Management:** pgAdmin 4
+- **API Documentation:** Swagger
 
-- PostgreSQL
-- Neon Cloud
-- pgAdmin 4
+---
 
 ## Key Features
 
 - Interactive administrative dashboard with live database statistics.
-- Student management with CRUD operations and search.
-- Department management.
-- Instructor management.
-- Course management.
-- Student enrollment management.
+- Complete CRUD operations across six academic management modules.
+- Student search and filtering functionality.
+- Department and instructor management.
+- Course management with credit hours, fees, and instructor assignments.
+- Student enrollment and registration management.
 - Grade and academic result management.
-- Search functionality across management modules.
 - Form validation and error handling.
-- Relational database with primary and foreign key constraints.
-- Responsive interface for desktop, tablet, and mobile devices.
+- Confirmation dialogs for destructive actions.
+- Responsive layouts for desktop, tablet, and mobile devices.
 - RESTful API integration between frontend and backend.
 
-## System Modules
+## Application Modules
 
-| Module      | Description                                                                |
-| ----------- | -------------------------------------------------------------------------- |
-| Dashboard   | Displays academic statistics, recent enrollments, and department overview. |
-| Students    | Manage student records and department associations.                        |
-| Departments | Manage university departments.                                             |
-| Instructors | Manage instructor information and departments.                             |
-| Courses     | Manage courses, credit hours, fees, and assigned instructors.              |
-| Enrollments | Manage student course registrations.                                       |
-| Grades      | Manage student marks, letter grades, and academic results.                 |
+| Module | Description |
+|---|---|
+| Dashboard | Academic statistics, recent enrollments, and department overview. |
+| Students | Manage student records and department associations. |
+| Departments | Manage university departments. |
+| Instructors | Manage instructor information and departments. |
+| Courses | Manage courses, credit hours, fees, and assigned instructors. |
+| Enrollments | Manage student course registrations. |
+| Grades | Manage marks, letter grades, and academic results. |
 
-## Database Structure
+---
+
+## Application Screenshots
+
+### Dashboard
+![UCMS Dashboard](screenshots/dashboard.png)
+
+### Student Management
+![Student Management](screenshots/students.png)
+
+### Department Management
+![Department Management](screenshots/departments.png)
+
+### Instructor Management
+![Instructor Management](screenshots/instructors.png)
+
+### Course Management
+![Course Management](screenshots/courses.png)
+
+### Enrollment Management
+![Enrollment Management](screenshots/enrollments.png)
+
+### Grade Management
+![Grade Management](screenshots/grades.png)
+
+## Database Documentation
+
+### Entity Relationship Diagram
+![ER Diagram](screenshots/er_diagram.jpg)
+
+### Database Tables
+![Database Tables](screenshots/database_tables.png)
+
+### SQL Query Results
+![Query Results](screenshots/query_results.png)
+
+### Final Reports
+![Final Reports](screenshots/final_reports.png)
+
+---
+
+## Database Design
 
 The PostgreSQL database consists of six main relational tables:
 
@@ -76,44 +115,55 @@ The PostgreSQL database consists of six main relational tables:
 ### Database Statistics
 
 | Database Component | Count |
-| ------------------ | ----: |
-| Tables             |     6 |
-| Primary Keys       |     6 |
-| Foreign Keys       |     7 |
-| Unique Constraints |     6 |
-| Check Constraints  |    12 |
-| Custom Indexes     |     9 |
-| Views              |     3 |
+|---|---:|
+| Tables | 6 |
+| Primary Keys | 6 |
+| Foreign Keys | 7 |
+| Unique Constraints | 6 |
+| Check Constraints | 12 |
+| Custom Indexes | 9 |
+| Views | 3 |
 
 ### Initial Dataset
 
-| Entity      | Records |
-| ----------- | ------: |
-| Departments |       5 |
-| Students    |      15 |
-| Instructors |      10 |
-| Courses     |      20 |
-| Enrollments |      30 |
-| Grades      |      30 |
+| Entity | Records |
+|---|---:|
+| Departments | 5 |
+| Students | 15 |
+| Instructors | 10 |
+| Courses | 20 |
+| Enrollments | 30 |
+| Grades | 30 |
 
 **Database Name:** `universitydb`
 
-## Backend API
+---
+
+## Backend REST API
 
 The backend is developed using Node.js and Express.js and provides RESTful APIs for all six management modules.
 
-Each module supports relevant operations:
+Supported operations include:
 
-- GET – Retrieve records.
-- GET by ID – Retrieve a specific record.
-- Search – Search existing records.
-- POST – Create new records.
-- PUT – Update existing records.
-- DELETE – Remove records.
+| Method | Operation |
+|---|---|
+| GET | Retrieve all records |
+| GET by ID | Retrieve a specific record |
+| Search | Search existing records |
+| POST | Create new records |
+| PUT | Update existing records |
+| DELETE | Remove records |
 
 The Student module also supports filtering.
 
-The backend uses PostgreSQL through the `pg` package and includes request validation, error handling, and Swagger-based API documentation.
+Additional backend capabilities include:
+
+- PostgreSQL integration using `pg`.
+- Request validation and error handling.
+- Swagger-based API documentation.
+- Environment-based configuration.
+
+---
 
 ## SQL Concepts Practiced
 
@@ -123,8 +173,7 @@ The backend uses PostgreSQL through the `pg` package and includes request valida
 - INNER JOIN and LEFT JOIN.
 - GROUP BY and HAVING.
 - Aggregate functions.
-- Subqueries.
-- Common Table Expressions (CTEs).
+- Subqueries and Common Table Expressions (CTEs).
 - Window functions.
 - Views and indexes.
 - EXPLAIN ANALYZE.
@@ -142,6 +191,8 @@ The project includes five SQL-based reports:
 4. Department Financial Overview.
 5. Top 5 Students by Average Marks.
 
+---
+
 ## Project Structure
 
 ```text
@@ -157,10 +208,12 @@ University-Course-Management-System/
 │
 ├── database/
 ├── diagrams/
+│
 ├── frontend/
 │   ├── app/
 │   ├── components/
 │   ├── public/
+│   │   └── ucms-logo.png
 │   ├── .gitignore
 │   ├── package.json
 │   └── README.md
@@ -171,6 +224,8 @@ University-Course-Management-System/
 ├── .gitignore
 └── README.md
 ```
+
+---
 
 ## Installation and Setup
 
@@ -186,19 +241,17 @@ Make sure the following tools are installed:
 
 ```bash
 git clone https://github.com/Adeel-Prince/University-Course-Management-System.git
-```
 
-```bash
 cd University-Course-Management-System
 ```
 
 ### 2. Configure the Database
 
-- Create a PostgreSQL database named `universitydb` or configure your existing Neon Cloud database.
+- Create a PostgreSQL database named `universitydb`, or configure your existing Neon Cloud database.
 - Execute the SQL scripts available in the `database/` directory.
 - Ensure the database schema and initial records are available before starting the application.
 
-### 3. Configure Backend
+### 3. Configure the Backend
 
 Navigate to the backend directory:
 
@@ -228,7 +281,7 @@ The backend API is configured for local development at:
 http://localhost:5000
 ```
 
-### 4. Configure Frontend
+### 4. Configure the Frontend
 
 Open another terminal and navigate to the frontend directory:
 
@@ -254,35 +307,33 @@ Start the frontend development server:
 npm run dev
 ```
 
-Open the application in your browser:
+Open the application:
 
 ```text
 http://localhost:3000
 ```
 
+---
+
 ## Available Scripts
 
 ### Backend
 
-| Command       | Description                  |
-| ------------- | ---------------------------- |
+| Command | Description |
+|---|---|
 | `npm run dev` | Start backend using Nodemon. |
-| `npm start`   | Start backend using Node.js. |
+| `npm start` | Start backend using Node.js. |
 
 ### Frontend
 
-| Command         | Description                          |
-| --------------- | ------------------------------------ |
-| `npm run dev`   | Start Next.js development server.    |
+| Command | Description |
+|---|---|
+| `npm run dev` | Start Next.js development server. |
 | `npm run build` | Generate optimized production build. |
-| `npm run start` | Start production server.             |
-| `npm run lint`  | Run ESLint checks.                   |
+| `npm run start` | Start production server. |
+| `npm run lint` | Run ESLint checks. |
 
-## Screenshots
-
-Application screenshots are available in the `screenshots/` directory.
-
-They demonstrate the dashboard and academic management modules.
+---
 
 ## Project Status
 
@@ -296,16 +347,22 @@ They demonstrate the dashboard and academic management modules.
 - Next.js production build completed successfully.
 - Desktop and mobile responsive layouts verified.
 
-## Purpose
+---
+
+## Project Purpose
 
 This project was developed to strengthen practical skills in database management, backend development, frontend engineering, RESTful API integration, and full-stack application development.
 
 ---
 
-**Project:** University Course Management System (UCMS)
-**Database:** PostgreSQL
-**Backend:** Node.js and Express.js
-**Frontend:** Next.js, React, TypeScript, and Tailwind CSS
-**Database Hosting:** Neon Cloud
+## Author
 
-**Developed by:** Adeel Ahmad
+**Adeel Ahmad**
+
+*Software Engineer | Full-Stack Developer*
+
+**Project:** University Course Management System (UCMS)  
+**Database:** PostgreSQL  
+**Backend:** Node.js and Express.js  
+**Frontend:** Next.js, React, TypeScript, and Tailwind CSS  
+**Database Hosting:** Neon Cloud
