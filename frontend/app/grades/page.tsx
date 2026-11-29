@@ -69,6 +69,17 @@ export default function GradesPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+   // Auto-dismiss success and error messages
+useEffect(() => {
+  if (!success && !error) return;
+
+  const timer = window.setTimeout(() => {
+    setSuccess("");
+    setError("");
+  }, 4000);
+
+  return () => window.clearTimeout(timer);
+}, [success, error]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);

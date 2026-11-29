@@ -44,6 +44,18 @@ export default function DepartmentsPage() {
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
 
+  // Auto-dismiss success and error messages
+useEffect(() => {
+  if (!successMessage && !actionError) return;
+
+  const timer = window.setTimeout(() => {
+    setSuccessMessage("");
+    setActionError("");
+  }, 4000);
+
+  return () => window.clearTimeout(timer);
+}, [successMessage, actionError]);
+
   const [departmentToDelete, setDepartmentToDelete] =
     useState<Department | null>(null);
   const [deleting, setDeleting] = useState(false);

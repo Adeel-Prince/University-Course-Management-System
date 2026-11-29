@@ -55,6 +55,17 @@ export default function InstructorsPage() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
+   // Auto-dismiss success and error messages
+useEffect(() => {
+  if (!successMessage && !actionError) return;
+
+  const timer = window.setTimeout(() => {
+    setSuccessMessage("");
+    setActionError("");
+  }, 4000);
+
+  return () => window.clearTimeout(timer);
+}, [successMessage, actionError]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);

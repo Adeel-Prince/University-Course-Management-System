@@ -62,6 +62,17 @@ export default function StudentsPage() {
 
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
+  // Auto-dismiss success and error messages
+useEffect(() => {
+  if (!successMessage && !actionError) return;
+
+  const timer = window.setTimeout(() => {
+    setSuccessMessage("");
+    setActionError("");
+  }, 4000);
+
+  return () => window.clearTimeout(timer);
+}, [successMessage, actionError]);
 
   const [studentToDelete, setStudentToDelete] = useState<Student | null>(null);
   const [deleting, setDeleting] = useState(false);
