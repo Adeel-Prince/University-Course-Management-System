@@ -2,6 +2,20 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent, ChangeEvent } from "react";
+import {
+  Building2,
+  Plus,
+  Search,
+  X,
+  Pencil,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Save,
+  LoaderCircle,
+  Wallet,
+  MapPin,
+} from "lucide-react";
 
 type Department = {
   department_id: number;
@@ -45,16 +59,16 @@ export default function DepartmentsPage() {
   const [actionError, setActionError] = useState("");
 
   // Auto-dismiss success and error messages
-useEffect(() => {
-  if (!successMessage && !actionError) return;
+  useEffect(() => {
+    if (!successMessage && !actionError) return;
 
-  const timer = window.setTimeout(() => {
-    setSuccessMessage("");
-    setActionError("");
-  }, 4000);
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+      setActionError("");
+    }, 4000);
 
-  return () => window.clearTimeout(timer);
-}, [successMessage, actionError]);
+    return () => window.clearTimeout(timer);
+  }, [successMessage, actionError]);
 
   const [departmentToDelete, setDepartmentToDelete] =
     useState<Department | null>(null);
@@ -299,60 +313,97 @@ useEffect(() => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-              Departments
-            </h1>
-            <p className="mt-1 text-sm text-slate-500">
-              Manage university departments and their information.
-            </p>
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+              <Building2 size={25} />
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Departments
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Manage university departments and their information.
+              </p>
+            </div>
           </div>
 
           <button
             type="button"
             onClick={openAddModal}
             disabled={saving || deleting}
-            className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            + Add Department
+            <Plus size={18} />
+            Add Department
           </button>
         </div>
 
         {/* Success Message */}
         {successMessage && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            <span>{successMessage}</span>
-            <button onClick={() => setSuccessMessage("")} className="font-bold">
-              ✕
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={19} className="shrink-0" />
+              <span>{successMessage}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSuccessMessage("")}
+              aria-label="Close success message"
+              className="rounded-lg p-1 transition hover:bg-green-100"
+            >
+              <X size={18} />
             </button>
           </div>
         )}
 
         {/* Action Error */}
         {actionError && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{actionError}</span>
-            <button onClick={() => setActionError("")} className="font-bold">
-              ✕
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle size={19} className="shrink-0" />
+              <span>{actionError}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActionError("")}
+              aria-label="Close error message"
+              className="rounded-lg p-1 transition hover:bg-red-100"
+            >
+              <X size={18} />
             </button>
           </div>
         )}
 
         {/* Summary and Search */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
           <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-medium text-slate-500">
-                Total Departments
-              </p>
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <Building2 size={23} />
+              </div>
 
-              <p className="mt-2 text-3xl font-bold text-slate-900">
-                {departments.length}
-              </p>
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Total Departments
+                </p>
+
+                <p className="mt-1 text-3xl font-bold text-slate-900">
+                  {departments.length}
+                </p>
+              </div>
             </div>
 
             <div className="w-full sm:max-w-md">
@@ -363,34 +414,67 @@ useEffect(() => {
                 Search Departments
               </label>
 
-              <input
-                id="department-search"
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by department or building..."
-                className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
+              <div className="relative">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+
+                <input
+                  id="department-search"
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search by department or building..."
+                  className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-10 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-2 text-xs text-slate-400">
+                Showing {filteredDepartments.length} of {departments.length}{" "}
+                departments
+              </p>
             </div>
           </div>
         </div>
 
         {/* Departments Table */}
         <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-6 py-5">
-            <h2 className="text-lg font-semibold text-slate-900">
-              All Departments
-            </h2>
+          <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-5 sm:px-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Building2 size={21} />
+            </div>
 
-            <p className="mt-1 text-sm text-slate-500">
-              View, update and delete department records.
-            </p>
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                All Departments
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                View, update and delete department records.
+              </p>
+            </div>
           </div>
 
           {error ? (
-            <div className="p-6 text-sm text-red-600">{error}</div>
+            <div className="flex items-center gap-2 p-6 text-sm text-red-600">
+              <AlertCircle size={19} className="shrink-0" />
+              {error}
+            </div>
           ) : loading ? (
-            <div className="p-10 text-center text-sm text-slate-500">
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-sm text-slate-500">
+              <LoaderCircle size={28} className="animate-spin text-blue-600" />
               Loading departments...
             </div>
           ) : (
@@ -409,11 +493,14 @@ useEffect(() => {
                 <tbody className="divide-y divide-slate-100">
                   {filteredDepartments.length === 0 ? (
                     <tr>
-                      <td
-                        colSpan={5}
-                        className="px-6 py-12 text-center text-sm text-slate-500"
-                      >
-                        No departments found.
+                      <td colSpan={5} className="px-6 py-14 text-center">
+                        <div className="flex flex-col items-center gap-2 text-slate-400">
+                          <Building2 size={30} />
+                          <p className="text-sm font-medium text-slate-600">
+                            No departments found.
+                          </p>
+                          <p className="text-xs">Try changing your search.</p>
+                        </div>
                       </td>
                     </tr>
                   ) : (
@@ -422,20 +509,34 @@ useEffect(() => {
                         key={department.department_id}
                         className="transition hover:bg-slate-50"
                       >
-                        <td className="px-6 py-4 text-sm font-medium text-slate-600">
+                        <td className="px-6 py-4 text-sm font-medium text-slate-500">
                           #{department.department_id}
                         </td>
 
-                        <td className="px-6 py-4 text-sm font-semibold text-slate-900">
-                          {department.department_name}
+                        <td className="px-6 py-4">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                              <Building2 size={18} />
+                            </div>
+
+                            <span className="text-sm font-semibold text-slate-900">
+                              {department.department_name}
+                            </span>
+                          </div>
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-600">
-                          {department.building || "Not specified"}
+                          <div className="flex items-center gap-2">
+                            <MapPin size={15} className="text-slate-400" />
+                            {department.building || "Not specified"}
+                          </div>
                         </td>
 
                         <td className="px-6 py-4 text-sm text-slate-600">
-                          {formatBudget(department.budget)}
+                          <div className="flex items-center gap-2">
+                            <Wallet size={15} className="text-slate-400" />
+                            {formatBudget(department.budget)}
+                          </div>
                         </td>
 
                         <td className="px-6 py-4">
@@ -446,8 +547,10 @@ useEffect(() => {
                                 openEditModal(department.department_id)
                               }
                               disabled={saving || deleting}
-                              className="rounded-lg bg-blue-50 px-4 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
+                              aria-label={`Edit ${department.department_name}`}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
                             >
+                              <Pencil size={14} />
                               Edit
                             </button>
 
@@ -455,8 +558,10 @@ useEffect(() => {
                               type="button"
                               onClick={() => openDeleteModal(department)}
                               disabled={saving || deleting}
-                              className="rounded-lg bg-red-50 px-4 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                              aria-label={`Delete ${department.department_name}`}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                             >
+                              <Trash2 size={14} />
                               Delete
                             </button>
                           </div>
@@ -473,45 +578,60 @@ useEffect(() => {
 
       {/* Add / Edit Department Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-slate-950/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-xl">
+        <div className="fixed inset-0 z-40 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-lg overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-              <div>
-                <h2 className="text-xl font-bold text-slate-900">
-                  {isEditing ? "Edit Department" : "Add New Department"}
-                </h2>
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  {isEditing ? <Pencil size={21} /> : <Building2 size={22} />}
+                </div>
 
-                <p className="mt-1 text-sm text-slate-500">
-                  {isEditing
-                    ? "Update department information."
-                    : "Enter the details to create a department."}
-                </p>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {isEditing ? "Edit Department" : "Add New Department"}
+                  </h2>
+
+                  <p className="mt-1 text-sm text-slate-500">
+                    {isEditing
+                      ? "Update department information."
+                      : "Enter the details to create a department."}
+                  </p>
+                </div>
               </div>
 
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
                 disabled={saving}
-                className="rounded-lg px-3 py-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close modal"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               >
-                &times;
+                <X size={21} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5 p-6">
               {formError && (
-                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                <div
+                  role="alert"
+                  className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+                >
+                  <AlertCircle size={18} className="shrink-0" />
                   {formError}
                 </div>
               )}
 
               {/* Department Name */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="department_name"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
                   Department Name *
                 </label>
 
                 <input
+                  id="department_name"
                   type="text"
                   name="department_name"
                   value={form.department_name}
@@ -524,11 +644,15 @@ useEffect(() => {
 
               {/* Building */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="building"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
                   Building
                 </label>
 
                 <input
+                  id="building"
                   type="text"
                   name="building"
                   value={form.building}
@@ -540,28 +664,39 @@ useEffect(() => {
 
               {/* Budget */}
               <div>
-                <label className="mb-2 block text-sm font-medium text-slate-700">
+                <label
+                  htmlFor="budget"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
                   Budget
                 </label>
 
-                <input
-                  type="number"
-                  name="budget"
-                  value={form.budget}
-                  onChange={handleInputChange}
-                  placeholder="Enter department budget"
-                  min="0"
-                  step="any"
-                  className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                />
+                <div className="relative">
+                  <Wallet
+                    size={17}
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  />
 
-                <p className="mt-1 text-xs text-slate-400">
+                  <input
+                    id="budget"
+                    type="number"
+                    name="budget"
+                    value={form.budget}
+                    onChange={handleInputChange}
+                    placeholder="Enter department budget"
+                    min="0"
+                    step="any"
+                    className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  />
+                </div>
+
+                <p className="mt-1.5 text-xs text-slate-400">
                   Budget must be a non-negative number.
                 </p>
               </div>
 
               {/* Form Buttons */}
-              <div className="flex justify-end gap-3 border-t border-slate-200 pt-5">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
@@ -574,13 +709,19 @@ useEffect(() => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving
-                    ? "Saving..."
-                    : isEditing
-                      ? "Update Department"
-                      : "Create Department"}
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={17} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={17} />
+                      {isEditing ? "Update Department" : "Create Department"}
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -590,27 +731,10 @@ useEffect(() => {
 
       {/* Custom Delete Confirmation Modal */}
       {departmentToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                width="28"
-                height="28"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-red-600"
-              >
-                <path d="M3 6h18" />
-                <path d="M8 6V4h8v2" />
-                <path d="m19 6-1 14H6L5 6" />
-                <path d="M10 11v5" />
-                <path d="M14 11v5" />
-              </svg>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+              <Trash2 size={27} />
             </div>
 
             <h2 className="mt-5 text-xl font-bold text-slate-900">
@@ -629,7 +753,7 @@ useEffect(() => {
               Departments linked to existing records cannot be deleted.
             </p>
 
-            <div className="mt-7 flex justify-end gap-3">
+            <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={closeDeleteModal}
@@ -643,9 +767,19 @@ useEffect(() => {
                 type="button"
                 onClick={handleDeleteDepartment}
                 disabled={deleting}
-                className="rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Deleting..." : "Yes, Delete"}
+                {deleting ? (
+                  <>
+                    <LoaderCircle size={17} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={17} />
+                    Yes, Delete
+                  </>
+                )}
               </button>
             </div>
           </div>

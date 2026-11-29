@@ -1,6 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumnIncreasing,
+  CheckCircle2,
+  CircleAlert,
+  ClipboardList,
+  LoaderCircle,
+  Pencil,
+  Plus,
+  Search,
+  Save,
+  Trash2,
+  UserRound,
+  X,
+} from "lucide-react";
 
 type Grade = {
   grade_id: number;
@@ -43,13 +59,13 @@ const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 const getLocalDate = () => {
   const today = new Date();
-
   const year = today.getFullYear();
   const month = String(today.getMonth() + 1).padStart(2, "0");
   const day = String(today.getDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 };
+
 const initialForm: GradeForm = {
   enrollment_id: "",
   marks_obtained: "",
@@ -69,17 +85,6 @@ export default function GradesPage() {
 
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
-   // Auto-dismiss success and error messages
-useEffect(() => {
-  if (!success && !error) return;
-
-  const timer = window.setTimeout(() => {
-    setSuccess("");
-    setError("");
-  }, 4000);
-
-  return () => window.clearTimeout(timer);
-}, [success, error]);
 
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -89,7 +94,19 @@ useEffect(() => {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // FetchData
+  // Auto-dismiss notifications
+  useEffect(() => {
+    if (!success && !error) return;
+
+    const timer = window.setTimeout(() => {
+      setSuccess("");
+      setError("");
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [success, error]);
+
+  // Fetch grades and enrollments
   const fetchData = useCallback(async () => {
     try {
       const [gradesResponse, enrollmentsResponse] = await Promise.all([
@@ -128,7 +145,7 @@ useEffect(() => {
     return () => window.clearTimeout(timer);
   }, [fetchData]);
 
-  // Enrollments that do not already have a grade
+  // Enrollments without existing grade records
   const availableEnrollments = useMemo(() => {
     const gradedEnrollmentIds = new Set(
       grades.map((grade) => grade.enrollment_id),
@@ -139,6 +156,7 @@ useEffect(() => {
     );
   }, [enrollments, grades]);
 
+  // Search and filter grades
   const filteredGrades = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
@@ -165,11 +183,6 @@ useEffect(() => {
       setError(message);
       setSuccess("");
     }
-
-    window.setTimeout(() => {
-      setSuccess("");
-      setError("");
-    }, 4000);
   };
 
   const openAddForm = () => {
@@ -413,26 +426,42 @@ useEffect(() => {
             onClick={openAddForm}
             className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
           >
-            <span className="text-lg">+</span>
+            <Plus size={18} />
             Add Grade
           </button>
         </div>
 
         {/* Notifications */}
         {success && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            <span>{success}</span>
-            <button onClick={() => setSuccess("")} className="font-bold">
-              ✕
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={18} className="shrink-0" />
+              <span>{success}</span>
+            </div>
+
+            <button
+              onClick={() => setSuccess("")}
+              aria-label="Dismiss success message"
+              className="rounded-md p-1 transition hover:bg-green-100"
+            >
+              <X size={17} />
             </button>
           </div>
         )}
 
         {error && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{error}</span>
-            <button onClick={() => setError("")} className="font-bold">
-              ✕
+          <div className="mb-5 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2">
+              <CircleAlert size={18} className="shrink-0" />
+              <span>{error}</span>
+            </div>
+
+            <button
+              onClick={() => setError("")}
+              aria-label="Dismiss error message"
+              className="rounded-md p-1 transition hover:bg-red-100"
+            >
+              <X size={17} />
             </button>
           </div>
         )}
@@ -440,33 +469,37 @@ useEffect(() => {
         {/* Statistics */}
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Total Grade Records
-            </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Total Grade Records
+                </p>
 
-            <div className="mt-2 flex items-center justify-between">
-              <h2 className="text-3xl font-bold text-slate-800">
-                {grades.length}
-              </h2>
+                <h2 className="mt-2 text-3xl font-bold text-slate-800">
+                  {grades.length}
+                </h2>
+              </div>
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-blue-50 text-xl">
-                📊
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <ClipboardList size={24} />
               </div>
             </div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Average Percentage
-            </p>
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Average Percentage
+                </p>
 
-            <div className="mt-2 flex items-center justify-between">
-              <h2 className="text-3xl font-bold text-slate-800">
-                {averagePercentage}%
-              </h2>
+                <h2 className="mt-2 text-3xl font-bold text-slate-800">
+                  {averagePercentage}%
+                </h2>
+              </div>
 
-              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-green-50 text-xl">
-                🎓
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-green-50 text-green-600">
+                <ChartNoAxesColumnIncreasing size={24} />
               </div>
             </div>
           </div>
@@ -486,23 +519,41 @@ useEffect(() => {
             </div>
 
             <div className="relative w-full sm:max-w-sm">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
+
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search grades, students, courses..."
-                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
+
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
+                >
+                  <X size={17} />
+                </button>
+              )}
             </div>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-sm text-slate-500">
+              <LoaderCircle size={28} className="animate-spin text-blue-600" />
               Loading grades...
             </div>
           ) : filteredGrades.length === 0 ? (
-            <div className="p-12 text-center">
-              <div className="mb-3 text-4xl">📚</div>
+            <div className="flex flex-col items-center justify-center p-12 text-center">
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                <BookOpen size={28} />
+              </div>
 
               <h3 className="font-semibold text-slate-700">
                 {search ? "No matching grades found" : "No grades available"}
@@ -516,7 +567,7 @@ useEffect(() => {
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full min-w-275text-left text-sm">
+              <table className="w-full min-w-275 text-left text-sm">
                 <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <tr>
                     <th className="px-5 py-4 font-semibold">ID</th>
@@ -549,21 +600,38 @@ useEffect(() => {
                         </td>
 
                         <td className="px-5 py-4">
-                          <p className="font-semibold text-slate-800">
-                            {grade.student_name}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            Enrollment #{grade.enrollment_id}
-                          </p>
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                              <UserRound size={17} />
+                            </div>
+
+                            <div>
+                              <p className="font-semibold text-slate-800">
+                                {grade.student_name}
+                              </p>
+                              <p className="mt-1 text-xs text-slate-500">
+                                Enrollment #{grade.enrollment_id}
+                              </p>
+                            </div>
+                          </div>
                         </td>
 
                         <td className="px-5 py-4">
-                          <p className="font-semibold text-slate-800">
-                            {grade.course_code}
-                          </p>
-                          <p className="mt-1 text-xs text-slate-500">
-                            {grade.course_name}
-                          </p>
+                          <div className="flex items-center gap-2">
+                            <BookOpen
+                              size={16}
+                              className="shrink-0 text-slate-400"
+                            />
+
+                            <div>
+                              <p className="font-semibold text-slate-800">
+                                {grade.course_code}
+                              </p>
+                              <p className="mt-1 text-xs text-slate-500">
+                                {grade.course_name}
+                              </p>
+                            </div>
+                          </div>
                         </td>
 
                         <td className="px-5 py-4 font-medium text-slate-700">
@@ -585,22 +653,30 @@ useEffect(() => {
                         </td>
 
                         <td className="px-5 py-4 text-slate-600">
-                          {formatDate(grade.result_date)}
+                          <div className="flex items-center gap-2">
+                            <CalendarDays
+                              size={15}
+                              className="text-slate-400"
+                            />
+                            {formatDate(grade.result_date)}
+                          </div>
                         </td>
 
                         <td className="px-5 py-4">
                           <div className="flex justify-end gap-2">
                             <button
                               onClick={() => openEditForm(grade.grade_id)}
-                              className="rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                             >
+                              <Pencil size={14} />
                               Edit
                             </button>
 
                             <button
                               onClick={() => setDeleteId(grade.grade_id)}
-                              className="rounded-md bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+                              className="inline-flex items-center gap-1.5 rounded-md bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                             >
+                              <Trash2 size={14} />
                               Delete
                             </button>
                           </div>
@@ -621,8 +697,8 @@ useEffect(() => {
 
       {/* Add / Edit Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
-          <div className="my-auto w-full max-w-2xl rounded-xl bg-white shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[2px]">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-xl bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
               <div>
                 <h2 className="text-xl font-bold text-slate-800">
@@ -637,16 +713,18 @@ useEffect(() => {
               <button
                 onClick={closeForm}
                 disabled={saving}
-                className="rounded-lg px-3 py-1 text-2xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                aria-label="Close form"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               >
-                ×
+                <X size={21} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5 p-6">
               {formError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-                  {formError}
+                <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <CircleAlert size={18} className="mt-0.5 shrink-0" />
+                  <span>{formError}</span>
                 </div>
               )}
 
@@ -814,13 +892,19 @@ useEffect(() => {
                   disabled={
                     saving || (!editingId && availableEnrollments.length === 0)
                   }
-                  className="rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Grade"
-                      : "Save Grade"}
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={17} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={17} />
+                      {editingId ? "Update Grade" : "Save Grade"}
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -830,10 +914,10 @@ useEffect(() => {
 
       {/* Delete Confirmation Modal */}
       {deleteId !== null && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
           <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl">
-              🗑️
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <Trash2 size={23} />
             </div>
 
             <h2 className="text-lg font-bold text-slate-800">Delete Grade?</h2>
@@ -855,9 +939,19 @@ useEffect(() => {
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
               >
-                {deleting ? "Deleting..." : "Yes, Delete"}
+                {deleting ? (
+                  <>
+                    <LoaderCircle size={17} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={16} />
+                    Yes, Delete
+                  </>
+                )}
               </button>
             </div>
           </div>

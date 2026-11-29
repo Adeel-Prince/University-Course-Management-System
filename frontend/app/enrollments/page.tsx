@@ -1,6 +1,24 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import {
+  BookOpen,
+  CalendarDays,
+  CheckCircle2,
+  CircleAlert,
+  GraduationCap,
+  LoaderCircle,
+  Pencil,
+  Plus,
+  Search,
+  Save,
+  Trash2,
+  UserRound,
+  Users,
+  X,
+  BookMarked,
+  Filter,
+} from "lucide-react";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -48,7 +66,6 @@ const initialForm: EnrollmentForm = {
   status: "Enrolled",
 };
 
-// Convert API date into a local date input value
 const formatDateForInput = (value: string) => {
   if (!value) return "";
 
@@ -95,22 +112,20 @@ export default function EnrollmentsPage() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
 
-  // Success and action error notifications
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
-   // Auto-dismiss success and error messages
-useEffect(() => {
-  if (!successMessage && !actionError) return;
 
-  const timer = window.setTimeout(() => {
-    setSuccessMessage("");
-    setActionError("");
-  }, 4000);
+  useEffect(() => {
+    if (!successMessage && !actionError) return;
 
-  return () => window.clearTimeout(timer);
-}, [successMessage, actionError]);
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+      setActionError("");
+    }, 4000);
 
-  // FetchEnrollments
+    return () => window.clearTimeout(timer);
+  }, [successMessage, actionError]);
+
   const fetchEnrollments = useCallback(async () => {
     try {
       setLoading(true);
@@ -134,7 +149,6 @@ useEffect(() => {
     }
   }, []);
 
-  // FetchFormOptions
   const fetchFormOptions = useCallback(async () => {
     try {
       const [studentsResponse, coursesResponse] = await Promise.all([
@@ -179,7 +193,6 @@ useEffect(() => {
     };
   }, [fetchEnrollments, fetchFormOptions]);
 
-  // Filter Enrollments
   const filteredEnrollments = useMemo(() => {
     const keyword = search.trim().toLowerCase();
 
@@ -198,7 +211,6 @@ useEffect(() => {
     });
   }, [enrollments, search]);
 
-  // Open Add Modal
   const openAddModal = () => {
     setEditingId(null);
     setForm(initialForm);
@@ -208,7 +220,6 @@ useEffect(() => {
     setIsModalOpen(true);
   };
 
-  // Open Edit Modal
   const openEditModal = async (id: number) => {
     try {
       setFormError("");
@@ -242,7 +253,6 @@ useEffect(() => {
     }
   };
 
-  // Close Modal
   const closeModal = () => {
     if (saving) return;
 
@@ -252,7 +262,6 @@ useEffect(() => {
     setFormError("");
   };
 
-  // Add / Update Enrollment
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setFormError("");
@@ -322,7 +331,6 @@ useEffect(() => {
     }
   };
 
-  // Delete Enrollment
   const handleDelete = async () => {
     if (deleteId === null) return;
 
@@ -364,13 +372,33 @@ useEffect(() => {
     (item) => item.status.toLowerCase() === "completed",
   ).length;
 
+  const getStatusStyle = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "enrolled":
+        return "bg-blue-50 text-blue-700 ring-blue-600/20";
+      case "completed":
+        return "bg-emerald-50 text-emerald-700 ring-emerald-600/20";
+      case "dropped":
+        return "bg-red-50 text-red-700 ring-red-600/20";
+      default:
+        return "bg-slate-100 text-slate-700 ring-slate-500/20";
+    }
+  };
+
+  const inputClass =
+    "w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100";
+
   return (
     <div className="min-h-screen bg-slate-50 p-4 sm:p-6 lg:p-8">
       <div className="mx-auto max-w-7xl space-y-6">
         {/* Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800 sm:text-3xl">
+            <div className="mb-2 flex items-center gap-2 text-sm font-medium text-blue-600">
+              <GraduationCap size={18} />
+              Academic Management
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-800 sm:text-3xl">
               Enrollments
             </h1>
             <p className="mt-1 text-sm text-slate-500">
@@ -380,61 +408,96 @@ useEffect(() => {
 
           <button
             onClick={openAddModal}
-            className="rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           >
-            + Add Enrollment
+            <Plus size={18} />
+            Add Enrollment
           </button>
         </div>
 
-        {/* Success Message */}
+        {/* Notifications */}
         {successMessage && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            <span>{successMessage}</span>
-            <button onClick={() => setSuccessMessage("")} className="font-bold">
-              ✕
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={18} />
+              <span>{successMessage}</span>
+            </div>
+            <button
+              onClick={() => setSuccessMessage("")}
+              aria-label="Dismiss success message"
+              className="rounded-md p-1 transition hover:bg-emerald-100"
+            >
+              <X size={17} />
             </button>
           </div>
         )}
 
-        {/* Action Error */}
         {actionError && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{actionError}</span>
-            <button onClick={() => setActionError("")} className="font-bold">
-              ✕
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <div className="flex items-center gap-2">
+              <CircleAlert size={18} />
+              <span>{actionError}</span>
+            </div>
+            <button
+              onClick={() => setActionError("")}
+              aria-label="Dismiss error message"
+              className="rounded-md p-1 transition hover:bg-red-100"
+            >
+              <X size={17} />
             </button>
           </div>
         )}
 
         {/* Statistics */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Total Enrollments
-            </p>
-            <p className="mt-2 text-3xl font-bold text-slate-800">
-              {enrollments.length}
-            </p>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Total Enrollments
+                </p>
+                <p className="mt-2 text-3xl font-bold text-slate-800">
+                  {enrollments.length}
+                </p>
+              </div>
+              <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
+                <BookOpen size={23} />
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">
-              Currently Enrolled
-            </p>
-            <p className="mt-2 text-3xl font-bold text-blue-600">
-              {enrolledCount}
-            </p>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Currently Enrolled
+                </p>
+                <p className="mt-2 text-3xl font-bold text-blue-600">
+                  {enrolledCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-blue-50 p-3 text-blue-600">
+                <Users size={23} />
+              </div>
+            </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-sm font-medium text-slate-500">Completed</p>
-            <p className="mt-2 text-3xl font-bold text-emerald-600">
-              {completedCount}
-            </p>
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-slate-500">Completed</p>
+                <p className="mt-2 text-3xl font-bold text-emerald-600">
+                  {completedCount}
+                </p>
+              </div>
+              <div className="rounded-xl bg-emerald-50 p-3 text-emerald-600">
+                <CheckCircle2 size={23} />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Table */}
+        {/* Enrollments Table */}
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
           <div className="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -442,28 +505,45 @@ useEffect(() => {
                 All Enrollments
               </h2>
               <p className="mt-1 text-sm text-slate-500">
-                {filteredEnrollments.length} enrollment
-                {filteredEnrollments.length !== 1 ? "s" : ""} found
+                Showing {filteredEnrollments.length} of {enrollments.length}{" "}
+                enrollments
               </p>
             </div>
 
-            <div className="w-full sm:max-w-sm">
+            <div className="relative w-full sm:max-w-sm">
+              <Search
+                size={18}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+              />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search enrollments..."
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                aria-label="Search enrollments"
+                className="w-full rounded-lg border border-slate-300 py-2.5 pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
               />
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  aria-label="Clear search"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 transition hover:text-slate-700"
+                >
+                  <X size={17} />
+                </button>
+              )}
             </div>
           </div>
 
           {error && (
-            <div className="m-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-              {error}
+            <div className="m-5 flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              <div className="flex items-center gap-2">
+                <CircleAlert size={18} />
+                {error}
+              </div>
               <button
                 onClick={fetchEnrollments}
-                className="ml-2 font-semibold underline"
+                className="font-semibold underline underline-offset-2"
               >
                 Retry
               </button>
@@ -471,19 +551,31 @@ useEffect(() => {
           )}
 
           {loading ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-sm text-slate-500">
+              <LoaderCircle size={28} className="animate-spin text-blue-600" />
               Loading enrollments...
             </div>
           ) : filteredEnrollments.length === 0 ? (
-            <div className="p-12 text-center">
-              <p className="font-medium text-slate-700">
-                No enrollments found.
+            <div className="flex flex-col items-center justify-center p-12 text-center">
+              <div className="mb-3 rounded-full bg-slate-100 p-4 text-slate-400">
+                <Filter size={26} />
+              </div>
+              <p className="font-semibold text-slate-700">
+                No enrollments found
               </p>
               <p className="mt-1 text-sm text-slate-500">
                 {search
                   ? "Try a different search term."
                   : "Add your first enrollment to get started."}
               </p>
+              {search && (
+                <button
+                  onClick={() => setSearch("")}
+                  className="mt-3 text-sm font-semibold text-blue-600 hover:text-blue-700"
+                >
+                  Clear search
+                </button>
+              )}
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -507,32 +599,50 @@ useEffect(() => {
                   {filteredEnrollments.map((enrollment) => (
                     <tr
                       key={enrollment.enrollment_id}
-                      className="transition hover:bg-slate-50"
+                      className="transition hover:bg-slate-50/80"
                     >
-                      <td className="px-5 py-4 font-medium text-slate-600">
+                      <td className="px-5 py-4 font-semibold text-slate-500">
                         #{enrollment.enrollment_id}
                       </td>
 
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-800">
-                          {enrollment.student_name}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-400">
-                          Student ID: {enrollment.student_id}
-                        </p>
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                            <UserRound size={18} />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-slate-800">
+                              {enrollment.student_name}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-400">
+                              Student ID: {enrollment.student_id}
+                            </p>
+                          </div>
+                        </div>
                       </td>
 
                       <td className="px-5 py-4">
-                        <p className="font-semibold text-slate-800">
-                          {enrollment.course_code}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">
-                          {enrollment.course_name}
-                        </p>
+                        <div className="flex items-center gap-2">
+                          <BookMarked
+                            size={17}
+                            className="shrink-0 text-slate-400"
+                          />
+                          <div>
+                            <p className="font-semibold text-slate-800">
+                              {enrollment.course_code}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-500">
+                              {enrollment.course_name}
+                            </p>
+                          </div>
+                        </div>
                       </td>
 
                       <td className="px-5 py-4 text-slate-600">
-                        {formatDate(enrollment.enrollment_date)}
+                        <div className="flex items-center gap-2">
+                          <CalendarDays size={15} className="text-slate-400" />
+                          {formatDate(enrollment.enrollment_date)}
+                        </div>
                       </td>
 
                       <td className="px-5 py-4 text-slate-600">
@@ -545,14 +655,9 @@ useEffect(() => {
 
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                            enrollment.status.toLowerCase() === "enrolled"
-                              ? "bg-blue-100 text-blue-700"
-                              : enrollment.status.toLowerCase() === "completed"
-                                ? "bg-emerald-100 text-emerald-700"
-                                : "bg-slate-100 text-slate-700"
-                          }`}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${getStatusStyle(enrollment.status)}`}
                         >
+                          <span className="h-1.5 w-1.5 rounded-full bg-current" />
                           {enrollment.status}
                         </span>
                       </td>
@@ -563,8 +668,11 @@ useEffect(() => {
                             onClick={() =>
                               openEditModal(enrollment.enrollment_id)
                             }
-                            className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50"
+                            aria-label={`Edit enrollment ${enrollment.enrollment_id}`}
+                            title="Edit enrollment"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                           >
+                            <Pencil size={15} />
                             Edit
                           </button>
 
@@ -574,8 +682,11 @@ useEffect(() => {
                               setSuccessMessage("");
                               setDeleteId(enrollment.enrollment_id);
                             }}
-                            className="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
+                            aria-label={`Delete enrollment ${enrollment.enrollment_id}`}
+                            title="Delete enrollment"
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
                           >
+                            <Trash2 size={15} />
                             Delete
                           </button>
                         </div>
@@ -591,47 +702,52 @@ useEffect(() => {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
-          <div className="my-8 w-full max-w-2xl rounded-2xl bg-white shadow-xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4 backdrop-blur-[2px]">
+          <div className="my-8 w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-              <div>
-                <h2 className="text-xl font-bold text-slate-800">
-                  {editingId ? "Edit Enrollment" : "Add Enrollment"}
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter the enrollment information below.
-                </p>
+              <div className="flex items-center gap-3">
+                <div className="rounded-xl bg-blue-50 p-2.5 text-blue-600">
+                  {editingId ? <Pencil size={21} /> : <Plus size={21} />}
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-800">
+                    {editingId ? "Edit Enrollment" : "Add Enrollment"}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Enter the enrollment information below.
+                  </p>
+                </div>
               </div>
 
               <button
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-lg px-3 py-2 text-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close modal"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               >
-                ×
+                <X size={21} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-5 p-6">
               {formError && (
-                <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                  <CircleAlert size={18} className="mt-0.5 shrink-0" />
                   {formError}
                 </div>
               )}
 
-              {/* Student */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Student <span className="text-red-500">*</span>
                 </label>
-
                 <select
                   required
                   value={form.student_id}
                   onChange={(e) =>
                     setForm({ ...form, student_id: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClass}
                 >
                   <option value="">Select a student</option>
                   {students.map((student) => (
@@ -642,19 +758,17 @@ useEffect(() => {
                 </select>
               </div>
 
-              {/* Course */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Course <span className="text-red-500">*</span>
                 </label>
-
                 <select
                   required
                   value={form.course_id}
                   onChange={(e) =>
                     setForm({ ...form, course_id: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClass}
                 >
                   <option value="">Select a course</option>
                   {courses.map((course) => (
@@ -665,12 +779,10 @@ useEffect(() => {
                 </select>
               </div>
 
-              {/* Enrollment Date */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Enrollment Date <span className="text-red-500">*</span>
                 </label>
-
                 <input
                   type="date"
                   required
@@ -678,24 +790,22 @@ useEffect(() => {
                   onChange={(e) =>
                     setForm({ ...form, enrollment_date: e.target.value })
                   }
-                  className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClass}
                 />
               </div>
 
-              {/* Semester and Academic Year */}
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 <div>
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
                     Semester <span className="text-red-500">*</span>
                   </label>
-
                   <select
                     required
                     value={form.semester}
                     onChange={(e) =>
                       setForm({ ...form, semester: e.target.value })
                     }
-                    className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className={inputClass}
                   >
                     <option value="Spring">Spring</option>
                     <option value="Summer">Summer</option>
@@ -707,7 +817,6 @@ useEffect(() => {
                   <label className="mb-2 block text-sm font-semibold text-slate-700">
                     Academic Year <span className="text-red-500">*</span>
                   </label>
-
                   <input
                     type="text"
                     required
@@ -716,24 +825,22 @@ useEffect(() => {
                       setForm({ ...form, academic_year: e.target.value })
                     }
                     placeholder="e.g. 2026-2027"
-                    className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              {/* Status */}
               <div>
                 <label className="mb-2 block text-sm font-semibold text-slate-700">
                   Status <span className="text-red-500">*</span>
                 </label>
-
                 <input
                   type="text"
                   required
                   value={form.status}
                   onChange={(e) => setForm({ ...form, status: e.target.value })}
                   placeholder="e.g. Enrolled"
-                  className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className={inputClass}
                 />
               </div>
 
@@ -750,13 +857,19 @@ useEffect(() => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Enrollment"
-                      : "Create Enrollment"}
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={17} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={17} />
+                      {editingId ? "Update Enrollment" : "Create Enrollment"}
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -766,10 +879,10 @@ useEffect(() => {
 
       {/* Delete Confirmation Modal */}
       {deleteId !== null && (
-        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-xl text-red-600">
-              !
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]">
+          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+            <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+              <Trash2 size={22} />
             </div>
 
             <h2 className="text-lg font-bold text-slate-800">
@@ -782,11 +895,11 @@ useEffect(() => {
               deleted.
             </p>
 
-            <div className="mt-6 flex justify-end gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
                 onClick={() => setDeleteId(null)}
                 disabled={deleting}
-                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+                className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -794,9 +907,19 @@ useEffect(() => {
               <button
                 onClick={handleDelete}
                 disabled={deleting}
-                className="rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
-                {deleting ? "Deleting..." : "Yes, Delete"}
+                {deleting ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={16} />
+                    Yes, Delete
+                  </>
+                )}
               </button>
             </div>
           </div>

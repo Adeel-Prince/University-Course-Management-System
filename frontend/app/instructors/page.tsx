@@ -1,6 +1,31 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import {
+  Users,
+  UserPlus,
+  UserRound,
+  Search,
+  X,
+  Pencil,
+  Trash2,
+  CheckCircle2,
+  AlertCircle,
+  Save,
+  LoaderCircle,
+  GraduationCap,
+  Mail,
+  Phone,
+  CalendarDays,
+  Wallet,
+  Building2,
+} from "lucide-react";
 
 type Instructor = {
   instructor_id: number;
@@ -55,17 +80,18 @@ export default function InstructorsPage() {
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
   const [actionError, setActionError] = useState("");
-   // Auto-dismiss success and error messages
-useEffect(() => {
-  if (!successMessage && !actionError) return;
 
-  const timer = window.setTimeout(() => {
-    setSuccessMessage("");
-    setActionError("");
-  }, 4000);
+  // Auto-dismiss success and error messages
+  useEffect(() => {
+    if (!successMessage && !actionError) return;
 
-  return () => window.clearTimeout(timer);
-}, [successMessage, actionError]);
+    const timer = window.setTimeout(() => {
+      setSuccessMessage("");
+      setActionError("");
+    }, 4000);
+
+    return () => window.clearTimeout(timer);
+  }, [successMessage, actionError]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
@@ -82,56 +108,57 @@ useEffect(() => {
   const [deleting, setDeleting] = useState(false);
 
   // Fetch instructors
-const fetchInstructors = useCallback(async () => {
-  try {
-    const response = await fetch(`${API_URL}/instructors`, {
-      cache: "no-store",
-    });
+  const fetchInstructors = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/instructors`, {
+        cache: "no-store",
+      });
 
-    const data = await response.json();
+      const data = await response.json();
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Failed to load instructors.");
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load instructors.");
+      }
+
+      setInstructors(data.instructors || []);
+      setError("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setLoading(false);
     }
+  }, []);
 
-    setInstructors(data.instructors || []);
-    setError("");
-  } catch (err) {
-    setError(err instanceof Error ? err.message : "Something went wrong.");
-  } finally {
-    setLoading(false);
-  }
-}, []);
+  // Fetch departments for dropdown
+  const fetchDepartments = useCallback(async () => {
+    try {
+      const response = await fetch(`${API_URL}/departments`, {
+        cache: "no-store",
+      });
 
-// Fetch departments for dropdown
-const fetchDepartments = useCallback(async () => {
-  try {
-    const response = await fetch(`${API_URL}/departments`, {
-      cache: "no-store",
-    });
+      const data = await response.json();
 
-    const data = await response.json();
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Failed to load departments.");
+      }
 
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "Failed to load departments.");
+      setDepartments(data.departments || []);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Failed to load departments.",
+      );
     }
+  }, []);
 
-    setDepartments(data.departments || []);
-  } catch (err) {
-    setError(
-      err instanceof Error ? err.message : "Failed to load departments.",
-    );
-  }
-}, []);
+  // Initial data fetch
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void fetchInstructors();
+      void fetchDepartments();
+    }, 0);
 
- useEffect(() => {
-  const timer = window.setTimeout(() => {
-    void fetchInstructors();
-    void fetchDepartments();
-  }, 0);
-
-  return () => window.clearTimeout(timer);
-}, [fetchInstructors, fetchDepartments]);
+    return () => window.clearTimeout(timer);
+  }, [fetchInstructors, fetchDepartments]);
 
   // Handle form input
   const handleInputChange = (
@@ -403,60 +430,98 @@ const fetchDepartments = useCallback(async () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
         {/* Page Header */}
-        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-slate-800">
-              Instructors
-            </h1>
-            <p className="mt-2 text-sm text-slate-500">
-              Manage university instructors and their information.
-            </p>
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+              <Users size={25} />
+            </div>
+
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Instructors
+              </h1>
+              <p className="mt-1 text-sm text-slate-500">
+                Manage university instructors and their information.
+              </p>
+            </div>
           </div>
 
           <button
+            type="button"
             onClick={openAddModal}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
+            disabled={saving || deleting}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <span className="text-lg">+</span>
+            <UserPlus size={18} />
             Add Instructor
           </button>
         </div>
 
         {/* Notifications */}
         {successMessage && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            <span>{successMessage}</span>
-            <button onClick={() => setSuccessMessage("")} className="font-bold">
-              ✕
+          <div
+            role="status"
+            className="flex items-center justify-between gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700"
+          >
+            <div className="flex items-center gap-2">
+              <CheckCircle2 size={19} className="shrink-0" />
+              <span>{successMessage}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSuccessMessage("")}
+              aria-label="Close success message"
+              className="rounded-lg p-1 transition hover:bg-green-100"
+            >
+              <X size={18} />
             </button>
           </div>
         )}
 
         {actionError && (
-          <div className="mb-5 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            <span>{actionError}</span>
-            <button onClick={() => setActionError("")} className="font-bold">
-              ✕
+          <div
+            role="alert"
+            className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle size={19} className="shrink-0" />
+              <span>{actionError}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setActionError("")}
+              aria-label="Close error message"
+              className="rounded-lg p-1 transition hover:bg-red-100"
+            >
+              <X size={18} />
             </button>
           </div>
         )}
 
         {/* Summary and Search */}
-        <div className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-            <div>
-              <p className="text-sm font-medium text-slate-500">
-                Total Instructors
-              </p>
-              <p className="mt-1 text-3xl font-bold text-slate-800">
-                {instructors.length}
-              </p>
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <Users size={23} />
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-slate-500">
+                  Total Instructors
+                </p>
+                <p className="mt-1 text-3xl font-bold text-slate-900">
+                  {instructors.length}
+                </p>
+              </div>
             </div>
 
-            <div className="w-full sm:max-w-sm">
+            <div className="w-full sm:max-w-md">
               <label
                 htmlFor="instructor-search"
                 className="mb-2 block text-sm font-medium text-slate-700"
@@ -464,50 +529,100 @@ const fetchDepartments = useCallback(async () => {
                 Search Instructors
               </label>
 
-              <input
-                id="instructor-search"
-                type="text"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search by name, email, qualification..."
-                className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-              />
+              <div className="relative">
+                <Search
+                  size={18}
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+
+                <input
+                  id="instructor-search"
+                  type="text"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search by name, email, qualification..."
+                  className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-10 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                />
+
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => setSearch("")}
+                    aria-label="Clear search"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                  >
+                    <X size={16} />
+                  </button>
+                )}
+              </div>
+
+              <p className="mt-2 text-xs text-slate-400">
+                Showing {filteredInstructors.length} of {instructors.length}{" "}
+                instructors
+              </p>
             </div>
           </div>
         </div>
 
         {/* Instructors Table */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-200 px-5 py-4">
-            <h2 className="font-semibold text-slate-800">Instructor Records</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Showing {filteredInstructors.length} of {instructors.length}{" "}
-              instructors
-            </p>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="flex items-center gap-3 border-b border-slate-200 px-5 py-5 sm:px-6">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+              <Users size={21} />
+            </div>
+
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Instructor Records
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                View, update and delete instructor records.
+              </p>
+            </div>
           </div>
 
           {loading ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="flex flex-col items-center justify-center gap-3 p-12 text-sm text-slate-500">
+              <LoaderCircle size={28} className="animate-spin text-blue-600" />
               Loading instructors...
             </div>
           ) : error ? (
-            <div className="p-8 text-center">
-              <p className="text-sm text-red-600">{error}</p>
+            <div className="flex flex-col items-center justify-center p-10 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-red-50 text-red-600">
+                <AlertCircle size={24} />
+              </div>
+
+              <p className="mt-3 text-sm text-red-600">{error}</p>
+
               <button
+                type="button"
                 onClick={() => {
-                  fetchInstructors();
-                  fetchDepartments();
+                  void fetchInstructors();
+                  void fetchDepartments();
                 }}
-                className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                className="mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700"
               >
+                <LoaderCircle size={16} />
                 Try Again
               </button>
             </div>
           ) : filteredInstructors.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
-              {search
-                ? "No instructors found matching your search."
-                : "No instructor records available."}
+            <div className="flex flex-col items-center justify-center gap-2 p-12 text-center">
+              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                <Users size={28} />
+              </div>
+
+              <p className="mt-2 text-sm font-semibold text-slate-700">
+                {search
+                  ? "No instructors found matching your search."
+                  : "No instructor records available."}
+              </p>
+
+              <p className="text-xs text-slate-400">
+                {search
+                  ? "Try changing your search."
+                  : "Add an instructor to get started."}
+              </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
@@ -534,16 +649,27 @@ const fetchDepartments = useCallback(async () => {
                       key={instructor.instructor_id}
                       className="transition hover:bg-slate-50"
                     >
-                      <td className="px-5 py-4 font-medium text-slate-600">
-                        {instructor.instructor_id}
+                      <td className="px-5 py-4 font-medium text-slate-500">
+                        #{instructor.instructor_id}
                       </td>
 
-                      <td className="whitespace-nowrap px-5 py-4 font-semibold text-slate-800">
-                        {instructor.first_name} {instructor.last_name}
+                      <td className="whitespace-nowrap px-5 py-4">
+                        <div className="flex items-center gap-3">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                            <UserRound size={18} />
+                          </div>
+
+                          <span className="font-semibold text-slate-900">
+                            {instructor.first_name} {instructor.last_name}
+                          </span>
+                        </div>
                       </td>
 
                       <td className="px-5 py-4 text-slate-600">
-                        {instructor.email}
+                        <div className="flex items-center gap-2">
+                          <Mail size={15} className="shrink-0 text-slate-400" />
+                          {instructor.email}
+                        </div>
                       </td>
 
                       <td className="px-5 py-4 text-slate-600">
@@ -551,25 +677,50 @@ const fetchDepartments = useCallback(async () => {
                       </td>
 
                       <td className="px-5 py-4 text-slate-600">
-                        {instructor.department_name}
+                        <div className="flex items-center gap-2">
+                          <Building2
+                            size={15}
+                            className="shrink-0 text-slate-400"
+                          />
+                          {instructor.department_name}
+                        </div>
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 text-slate-600">
-                        {formatDate(instructor.hire_date)}
+                        <div className="flex items-center gap-2">
+                          <CalendarDays
+                            size={15}
+                            className="shrink-0 text-slate-400"
+                          />
+                          {formatDate(instructor.hire_date)}
+                        </div>
                       </td>
 
                       <td className="whitespace-nowrap px-5 py-4 text-slate-600">
-                        {formatSalary(instructor.salary)}
+                        <div className="flex items-center gap-2">
+                          <Wallet
+                            size={15}
+                            className="shrink-0 text-slate-400"
+                          />
+                          {formatSalary(instructor.salary)}
+                        </div>
                       </td>
 
                       <td className="px-5 py-4">
                         <span
-                          className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${
                             instructor.status?.toLowerCase() === "active"
                               ? "bg-green-100 text-green-700"
                               : "bg-slate-100 text-slate-600"
                           }`}
                         >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              instructor.status?.toLowerCase() === "active"
+                                ? "bg-green-500"
+                                : "bg-slate-400"
+                            }`}
+                          />
                           {instructor.status}
                         </span>
                       </td>
@@ -577,18 +728,26 @@ const fetchDepartments = useCallback(async () => {
                       <td className="px-5 py-4">
                         <div className="flex items-center justify-center gap-2">
                           <button
+                            type="button"
                             onClick={() =>
                               openEditModal(instructor.instructor_id)
                             }
-                            className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                            disabled={saving || deleting}
+                            aria-label={`Edit ${instructor.first_name} ${instructor.last_name}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100 disabled:opacity-50"
                           >
+                            <Pencil size={14} />
                             Edit
                           </button>
 
                           <button
+                            type="button"
                             onClick={() => openDeleteModal(instructor)}
-                            className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100"
+                            disabled={saving || deleting}
+                            aria-label={`Delete ${instructor.first_name} ${instructor.last_name}`}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                           >
+                            <Trash2 size={14} />
                             Delete
                           </button>
                         </div>
@@ -604,174 +763,269 @@ const fetchDepartments = useCallback(async () => {
 
       {/* Add / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-900/50 p-4">
-          <div className="my-auto w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-200 px-6 py-5">
-              <div>
-                <h2 className="text-xl font-bold text-slate-800">
-                  {isEditing ? "Edit Instructor" : "Add New Instructor"}
-                </h2>
-                <p className="mt-1 text-sm text-slate-500">
-                  Enter the instructor details below.
-                </p>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-slate-950/50 p-4 backdrop-blur-sm">
+          <div className="my-auto w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 px-5 py-5 sm:px-6">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                  {isEditing ? <Pencil size={21} /> : <UserPlus size={22} />}
+                </div>
+
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {isEditing ? "Edit Instructor" : "Add New Instructor"}
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Enter the instructor details below.
+                  </p>
+                </div>
               </div>
 
               <button
+                type="button"
                 onClick={closeModal}
                 disabled={saving}
-                className="rounded-lg px-3 py-2 text-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                aria-label="Close modal"
+                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
               >
-                ✕
+                <X size={21} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div className="grid grid-cols-1 gap-5 p-6 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-5 p-5 sm:grid-cols-2 sm:p-6">
                 {/* First Name */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="first_name"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     First Name <span className="text-red-500">*</span>
                   </label>
+
                   <input
+                    id="first_name"
                     type="text"
                     name="first_name"
                     value={form.first_name}
                     onChange={handleInputChange}
                     required
                     placeholder="Enter first name"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 {/* Last Name */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="last_name"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Last Name <span className="text-red-500">*</span>
                   </label>
+
                   <input
+                    id="last_name"
                     type="text"
                     name="last_name"
                     value={form.last_name}
                     onChange={handleInputChange}
                     required
                     placeholder="Enter last name"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
                 </div>
 
                 {/* Email */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="email"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Email Address <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="email"
-                    name="email"
-                    value={form.email}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="instructor@example.com"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+
+                  <div className="relative">
+                    <Mail
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      id="email"
+                      type="email"
+                      name="email"
+                      value={form.email}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="instructor@example.com"
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="phone"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Phone Number
                   </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={form.phone}
-                    onChange={handleInputChange}
-                    placeholder="03001234567"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+
+                  <div className="relative">
+                    <Phone
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      id="phone"
+                      type="tel"
+                      name="phone"
+                      value={form.phone}
+                      onChange={handleInputChange}
+                      placeholder="03001234567"
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
                 </div>
 
                 {/* Qualification */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="qualification"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Qualification <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="text"
-                    name="qualification"
-                    value={form.qualification}
-                    onChange={handleInputChange}
-                    required
-                    placeholder="e.g. MS Computer Science"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+
+                  <div className="relative">
+                    <GraduationCap
+                      size={18}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      id="qualification"
+                      type="text"
+                      name="qualification"
+                      value={form.qualification}
+                      onChange={handleInputChange}
+                      required
+                      placeholder="e.g. MS Computer Science"
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
                 </div>
 
                 {/* Hire Date */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="hire_date"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Hire Date <span className="text-red-500">*</span>
                   </label>
-                  <input
-                    type="date"
-                    name="hire_date"
-                    value={form.hire_date}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+
+                  <div className="relative">
+                    <CalendarDays
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      id="hire_date"
+                      type="date"
+                      name="hire_date"
+                      value={form.hire_date}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
                 </div>
 
                 {/* Salary */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="salary"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Salary
                   </label>
-                  <input
-                    type="number"
-                    name="salary"
-                    value={form.salary}
-                    onChange={handleInputChange}
-                    min="0"
-                    step="any"
-                    placeholder="Enter salary"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  />
+
+                  <div className="relative">
+                    <Wallet
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <input
+                      id="salary"
+                      type="number"
+                      name="salary"
+                      value={form.salary}
+                      onChange={handleInputChange}
+                      min="0"
+                      step="any"
+                      placeholder="Enter salary"
+                      className="w-full rounded-xl border border-slate-300 py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    />
+                  </div>
                 </div>
 
                 {/* Department */}
                 <div>
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="department_id"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Department <span className="text-red-500">*</span>
                   </label>
-                  <select
-                    name="department_id"
-                    value={form.department_id}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-                  >
-                    <option value="">Select Department</option>
-                    {departments.map((department) => (
-                      <option
-                        key={department.department_id}
-                        value={department.department_id}
-                      >
-                        {department.department_name}
-                      </option>
-                    ))}
-                  </select>
+
+                  <div className="relative">
+                    <Building2
+                      size={17}
+                      className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    />
+
+                    <select
+                      id="department_id"
+                      name="department_id"
+                      value={form.department_id}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full rounded-xl border border-slate-300 bg-white py-3 pl-10 pr-4 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    >
+                      <option value="">Select Department</option>
+                      {departments.map((department) => (
+                        <option
+                          key={department.department_id}
+                          value={department.department_id}
+                        >
+                          {department.department_name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
 
                 {/* Status */}
                 <div className="sm:col-span-2">
-                  <label className="mb-2 block text-sm font-medium text-slate-700">
+                  <label
+                    htmlFor="status"
+                    className="mb-2 block text-sm font-medium text-slate-700"
+                  >
                     Status
                   </label>
+
                   <select
+                    id="status"
                     name="status"
                     value={form.status}
                     onChange={handleInputChange}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   >
                     <option value="Active">Active</option>
                     <option value="Inactive">Inactive</option>
@@ -781,18 +1035,22 @@ const fetchDepartments = useCallback(async () => {
 
               {/* Form Error */}
               {formError && (
-                <div className="mx-6 mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                <div
+                  role="alert"
+                  className="mx-5 mb-4 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 sm:mx-6"
+                >
+                  <AlertCircle size={18} className="shrink-0" />
                   {formError}
                 </div>
               )}
 
               {/* Modal Actions */}
-              <div className="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 px-6 py-5 sm:flex-row">
+              <div className="flex flex-col-reverse gap-3 border-t border-slate-200 px-5 py-5 sm:flex-row sm:justify-end sm:px-6">
                 <button
                   type="button"
                   onClick={closeModal}
                   disabled={saving}
-                  className="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -800,13 +1058,19 @@ const fetchDepartments = useCallback(async () => {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {saving
-                    ? "Saving..."
-                    : isEditing
-                      ? "Update Instructor"
-                      : "Create Instructor"}
+                  {saving ? (
+                    <>
+                      <LoaderCircle size={17} className="animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save size={17} />
+                      {isEditing ? "Update Instructor" : "Create Instructor"}
+                    </>
+                  )}
                 </button>
               </div>
             </form>
@@ -816,56 +1080,55 @@ const fetchDepartments = useCallback(async () => {
 
       {/* Delete Confirmation Modal */}
       {instructorToDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-red-100">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-7 w-7 text-red-600"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-12 0h18"
-                />
-              </svg>
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+              <Trash2 size={27} />
             </div>
 
-            <h2 className="mt-5 text-center text-xl font-bold text-slate-800">
+            <h2 className="mt-5 text-xl font-bold text-slate-900">
               Delete Instructor?
             </h2>
 
-            <p className="mt-3 text-center text-sm leading-6 text-slate-500">
+            <p className="mt-3 text-sm leading-6 text-slate-600">
               Are you sure you want to delete{" "}
-              <span className="font-semibold text-slate-800">
+              <span className="font-semibold text-slate-900">
                 {instructorToDelete.first_name} {instructorToDelete.last_name}
               </span>
               ? This action cannot be undone.
             </p>
 
-            <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-700">
+            <p className="mt-3 rounded-xl bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-700">
               Instructors assigned to existing courses cannot be deleted.
             </p>
 
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
               <button
+                type="button"
                 onClick={closeDeleteModal}
                 disabled={deleting}
-                className="flex-1 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
 
               <button
+                type="button"
                 onClick={handleDeleteInstructor}
                 disabled={deleting}
-                className="flex-1 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {deleting ? "Deleting..." : "Yes, Delete"}
+                {deleting ? (
+                  <>
+                    <LoaderCircle size={17} className="animate-spin" />
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 size={17} />
+                    Yes, Delete
+                  </>
+                )}
               </button>
             </div>
           </div>
